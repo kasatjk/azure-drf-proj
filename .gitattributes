@@ -1,0 +1,8 @@
+# Ensure Linux-friendly LF line endings for Docker builds and VM scripts
+# even when edited or cloned from Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.env.example text eol=lf
