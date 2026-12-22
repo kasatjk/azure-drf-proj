@@ -3,12 +3,15 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 async function request(path, options = {}) {
+  const isFormData = options.body instanceof FormData;
+  const headers = {
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...options.headers,
+  };
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
     ...options,
+    headers,
   });
 
   if (response.status === 204) {
@@ -43,16 +46,18 @@ export function listTasks() {
 }
 
 export function createTask(payload) {
+  const body = payload instanceof FormData ? payload : JSON.stringify(payload);
   return request("/tasks/", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body,
   });
 }
 
 export function updateTask(id, payload) {
+  const body = payload instanceof FormData ? payload : JSON.stringify(payload);
   return request(`/tasks/${id}/`, {
     method: "PATCH",
-    body: JSON.stringify(payload),
+    body,
   });
 }
 

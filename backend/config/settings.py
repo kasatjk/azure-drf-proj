@@ -130,3 +130,20 @@ CORS_ALLOW_ALL_ORIGINS = _env_bool("CORS_ALLOW_ALL_ORIGINS", default=False)
 
 # Trusted origins for CSRF checks (e.g. Django Admin over public HTTP/HTTPS on the VM).
 CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS", "")
+
+USE_AZURE_STORAGE = _env_bool("USE_AZURE_STORAGE", default=False)
+
+if USE_AZURE_STORAGE:
+    AZURE_ACCOUNT_NAME = os.getenv("AZURE_ACCOUNT_NAME", "")
+    AZURE_ACCOUNT_KEY = os.getenv("AZURE_ACCOUNT_KEY", "")
+    AZURE_CONTAINER = os.getenv("AZURE_CONTAINER", "")
+    AZURE_URL_EXPIRATION_SECS = int(os.getenv("AZURE_URL_EXPIRATION_SECS", "3600"))
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.azure_storage.AzureStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }

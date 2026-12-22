@@ -24,6 +24,8 @@ export default function App() {
   // New task form
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [file, setFile] = useState(null);
+  const [fileInputKey, setFileInputKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   // Inline edit state
@@ -86,14 +88,20 @@ export default function App() {
     setSubmitting(true);
     setError("");
     try {
-      const created = await createTask({
-        title: trimmedTitle,
-        description: description.trim(),
-        completed: false,
-      });
+      const formData = new FormData();
+      formData.append("title", trimmedTitle);
+      formData.append("description", description.trim());
+      formData.append("completed", "false");
+      if (file) {
+        formData.append("attachment", file);
+      }
+
+      const created = await createTask(formData);
       setTasks((prev) => [created, ...prev]);
       setTitle("");
       setDescription("");
+      setFile(null);
+      setFileInputKey((k) => k + 1);
     } catch (err) {
       setError(err.message || "Could not create task.");
     } finally {
@@ -204,6 +212,15 @@ export default function App() {
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="task-file">Attachment (optional)</label>
+          <input
+            key={fileInputKey}
+            id="task-file"
+            type="file"
+            onChange={(e) => setFile(e.target.files?.[0] || null)}
           />
         </div>
         <div className="form-actions">
@@ -330,6 +347,17 @@ export default function App() {
                           <span className="task-title">{task.title}</span>
                           {task.description && (
                             <span className="task-desc">{task.description}</span>
+                          )}
+                          {task.attachment && (
+                            <a
+                              href={task.attachment}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="task-attachment"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              Open attachment
+                            </a>
                           )}
                         </span>
                       </label>
