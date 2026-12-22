@@ -49,6 +49,33 @@ body::before {
   mask-image: linear-gradient(to bottom, black, transparent 75%);
 }
 
+/* Три слоя снега падают с разной скоростью и слегка смещаются ветром. */
+body::after {
+  position: fixed;
+  z-index: 2;
+  inset: -100vh 0 0;
+  pointer-events: none;
+  content: '';
+  opacity: .58;
+  background-image:
+    radial-gradient(2px 2px at 35px 48px, rgba(255,255,255,.9) 50%, transparent 100%),
+    radial-gradient(3px 3px at 145px 120px, rgba(232,246,239,.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 260px 30px, rgba(255,255,255,.75) 50%, transparent 100%),
+    radial-gradient(2px 2px at 330px 190px, rgba(232,246,239,.8) 50%, transparent 100%);
+  background-size: 390px 280px, 470px 360px, 310px 240px, 530px 410px;
+  animation: snowfall 18s linear infinite, snow-drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes snowfall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100vh, 0); }
+}
+
+@keyframes snow-drift {
+  from { margin-left: -10px; }
+  to { margin-left: 12px; }
+}
+
 button, input, textarea { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 
@@ -155,5 +182,5 @@ textarea { resize: vertical; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
 }
